@@ -78,58 +78,80 @@
     }
 
     .top-title {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       color: #1f1f1f;
     }
 
-    /* فقاعة محادثة تتلاشى مع كل بالون */
-    .chat-stage {
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 22px;
-    }
-
-    .chat-bubble {
+    /* ساحة رمي رسائل المحادثة العشوائية */
+    .chat-toss-stage {
       position: relative;
-      max-width: 340px;
-      background: rgba(255, 255, 255, 0.94);
-      color: #1b1b1b;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 22px 22px 22px 6px;
-      padding: 13px 18px;
-      font-size: 19px;
+      width: 100%;
+      height: 142px;
+      margin-bottom: 14px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .toss-bubble {
+      position: absolute;
+      max-width: 270px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 18px;
       font-weight: 800;
-      line-height: 1.45;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.1);
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      will-change: opacity, transform;
-    }
-
-    .chat-bubble.out {
+      line-height: 1.35;
+      color: #161616;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+      backdrop-filter: blur(4px);
+      will-change: transform, opacity;
       opacity: 0;
-      transform: translate3d(0, -10px, 0) scale(0.96);
     }
 
-    .chat-sub {
-      display: block;
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #6b5b63;
+    .toss-bubble.me {
+      background: rgba(232, 248, 238, 0.84);
+      border-bottom-right-radius: 5px;
+    }
+
+    .toss-bubble.her {
+      background: rgba(255, 242, 247, 0.84);
+      border-bottom-left-radius: 5px;
+    }
+
+    @keyframes tossFromRight {
+      0%   { opacity: 0; transform: translate3d(130px, 16px, 0) rotate(8deg) scale(0.9); }
+      18%  { opacity: 0.88; transform: translate3d(16px, -6px, 0) rotate(-2deg) scale(1); }
+      65%  { opacity: 0.72; transform: translate3d(-14px, -24px, 0) rotate(-5deg) scale(0.99); }
+      100% { opacity: 0; transform: translate3d(-85px, -58px, 0) rotate(-11deg) scale(0.92); }
+    }
+
+    @keyframes tossFromLeft {
+      0%   { opacity: 0; transform: translate3d(-130px, 20px, 0) rotate(-8deg) scale(0.9); }
+      18%  { opacity: 0.88; transform: translate3d(-14px, -4px, 0) rotate(2deg) scale(1); }
+      65%  { opacity: 0.72; transform: translate3d(18px, -26px, 0) rotate(5deg) scale(0.99); }
+      100% { opacity: 0; transform: translate3d(82px, -60px, 0) rotate(10deg) scale(0.92); }
+    }
+
+    @keyframes tossFromBottom {
+      0%   { opacity: 0; transform: translate3d(0, 82px, 0) rotate(-4deg) scale(0.88); }
+      20%  { opacity: 0.88; transform: translate3d(-8px, 4px, 0) rotate(2deg) scale(1); }
+      68%  { opacity: 0.68; transform: translate3d(10px, -30px, 0) rotate(4deg) scale(0.98); }
+      100% { opacity: 0; transform: translate3d(24px, -74px, 0) rotate(8deg) scale(0.9); }
     }
 
     .counter-pill {
-      margin-top: 8px;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       font-size: 12px;
       font-weight: 700;
-      color: rgba(0, 0, 0, 0.55);
+      color: rgba(0, 0, 0, 0.58);
       background: rgba(255, 255, 255, 0.72);
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 999px;
     }
 
@@ -312,11 +334,7 @@
   <div id="stage-balloons" class="screen active">
     <div id="headline" class="top-title">حمني أرسل لك بالون</div>
 
-    <div class="chat-stage">
-      <div id="chat-bubble" class="chat-bubble">
-        <span id="chat-text">نمنم</span>
-        <span id="chat-sub" class="chat-sub"></span>
-      </div>
+    <div class="chat-toss-stage" id="chat-toss-stage">
       <div id="counter-pill" class="counter-pill">1 / 19</div>
     </div>
 
@@ -389,9 +407,7 @@
     let lastTouchEnd = 0;
     document.addEventListener("touchend", (e) => {
       const now = Date.now();
-      if (now - lastTouchEnd <= 320) {
-        e.preventDefault();
-      }
+      if (now - lastTouchEnd <= 320) e.preventDefault();
       lastTouchEnd = now;
     }, { passive: false });
 
@@ -401,27 +417,27 @@
     let sparklesUnlocked = false;
     let sparkleTimer = null;
 
-    // 19 عبارة موزونة على 19 بالون (1 إلى 19)
-    const chatLines = [
-      { text: "نمنم", sub: "البداية" },
-      { text: "زط", sub: "" },
-      { text: "مط", sub: "" },
-      { text: "فط", sub: "" },
-      { text: "زووووط", sub: "" },
-      { text: "يازينك", sub: "" },
-      { text: "شرايك ننام", sub: "تحدي التقليد" },
-      { text: "شرايك ما ننام", sub: "ردك اللي فطّسنا ضحك" },
-      { text: "بزووونتي", sub: "" },
-      { text: "مزلط", sub: "" },
-      { text: "برجلي برجلي برجلي بديدي", sub: "" },
-      { text: "🫰🏿", sub: "" },
-      { text: "ممنوع تصيرين لزبيان", sub: "قانون ثابت" },
-      { text: "نمنم", sub: "تكرارها حلو" },
-      { text: "زووووط", sub: "" },
-      { text: "يازينك", sub: "" },
-      { text: "بزووونتي", sub: "" },
-      { text: "🫰🏿", sub: "قبل الأخيرة" },
-      { text: "شرايك ننام .. وشرايك ما ننام؟", sub: "الختام" }
+    // بنك عبارات محادثة عشوائية (مع فصل برجلي وبديدي، وتكرار طبيعي طول 19 ضغطة)
+    const chatPool = [
+      { text: "نمنم", side: "me" },
+      { text: "زط", side: "her" },
+      { text: "مط", side: "me" },
+      { text: "فط", side: "her" },
+      { text: "زووووط", side: "me" },
+      { text: "يازينك", side: "me" },
+      { text: "شرايك ننام", side: "me" },
+      { text: "شرايك ما ننام", side: "her" },
+      { text: "بزووونتي", side: "me" },
+      { text: "مزلط", side: "her" },
+      { text: "برجلي", side: "me" },
+      { text: "برجلي", side: "me" },
+      { text: "برجلي", side: "me" },
+      { text: "بديدي", side: "her" },
+      { text: "بديدي", side: "her" },
+      { text: "🫰🏿", side: "me" },
+      { text: "ممنوع تصيرين لزبيان", side: "me" },
+      { text: "ههههه لا تعيدينها", side: "her" },
+      { text: "نمتي؟", side: "me" }
     ];
 
     const colors = [
@@ -449,9 +465,7 @@
     const balloonEl = document.getElementById("balloon");
     const headlineEl = document.getElementById("headline");
     const hintEl = document.getElementById("hint");
-    const chatBubbleEl = document.getElementById("chat-bubble");
-    const chatTextEl = document.getElementById("chat-text");
-    const chatSubEl = document.getElementById("chat-sub");
+    const tossStageEl = document.getElementById("chat-toss-stage");
     const counterPillEl = document.getElementById("counter-pill");
     const songEl = document.getElementById("song");
     const candleEl = document.getElementById("candle");
@@ -500,9 +514,7 @@
       if (sparkleTimer) return;
       spawnSparkles(26);
       sparkleTimer = setInterval(() => {
-        if (sparklesUnlocked && particles.length < 36) {
-          spawnSparkles(9);
-        }
+        if (sparklesUnlocked && particles.length < 36) spawnSparkles(9);
       }, 950);
     }
 
@@ -524,39 +536,40 @@
         ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
       }
       ctx.globalAlpha = 1;
-      if (particles.length > 0 || sparklesUnlocked) {
-        rafId = requestAnimationFrame(drawParticles);
-      } else {
-        rafId = null;
-      }
+      if (particles.length > 0 || sparklesUnlocked) rafId = requestAnimationFrame(drawParticles);
+      else rafId = null;
     }
 
-    function applyBalloonStyle(animateChat = false) {
-      const item = colors[(current - 1) % colors.length];
-      const line = chatLines[current - 1] || chatLines[0];
+    function tossRandomChatBubble() {
+      const item = chatPool[Math.floor(Math.random() * chatPool.length)];
+      const dirs = [
+        { anim: "tossFromRight", top: `${8 + Math.floor(Math.random() * 34)}px`, left: `${14 + Math.floor(Math.random() * 28)}%` },
+        { anim: "tossFromLeft",  top: `${12 + Math.floor(Math.random() * 36)}px`, left: `${26 + Math.floor(Math.random() * 34)}%` },
+        { anim: "tossFromBottom",top: `${24 + Math.floor(Math.random() * 30)}px`, left: `${16 + Math.floor(Math.random() * 38)}%` }
+      ];
+      const chosen = dirs[Math.floor(Math.random() * dirs.length)];
+      const duration = (1.55 + Math.random() * 0.75).toFixed(2);
 
+      const el = document.createElement("div");
+      el.className = `toss-bubble ${item.side}`;
+      el.textContent = item.text;
+      el.style.top = chosen.top;
+      el.style.left = chosen.left;
+      el.style.animation = `${chosen.anim} ${duration}s cubic-bezier(.16,.84,.32,1) forwards`;
+
+      tossStageEl.appendChild(el);
+      setTimeout(() => el.remove(), Number(duration) * 1000 + 80);
+    }
+
+    function applyBalloonStyle(toss = false) {
+      const item = colors[(current - 1) % colors.length];
       balloonEl.textContent = current;
       balloonEl.style.background = item.b;
       document.body.style.background = item.bg;
       headlineEl.style.display = current === 1 ? "block" : "none";
       hintEl.style.display = current === 1 ? "block" : "none";
       counterPillEl.textContent = `${current} / ${total}`;
-
-      const updateText = () => {
-        chatTextEl.textContent = line.text;
-        chatSubEl.textContent = line.sub;
-        chatSubEl.style.display = line.sub ? "block" : "none";
-      };
-
-      if (animateChat) {
-        chatBubbleEl.classList.add("out");
-        setTimeout(() => {
-          updateText();
-          chatBubbleEl.classList.remove("out");
-        }, 140);
-      } else {
-        updateText();
-      }
+      if (toss) tossRandomChatBubble();
     }
 
     function playPopSound() {
@@ -640,13 +653,14 @@
       stopContinuousSparkles();
       particles = [];
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      tossStageEl.querySelectorAll(".toss-bubble").forEach(n => n.remove());
       candleEl.classList.remove("lit");
       candleTipEl.textContent = "اضغطي على الشمعة عشان تشعلينها ✨";
       document.body.classList.remove("final-mode");
       document.getElementById("stage-final").classList.remove("active");
       document.getElementById("stage-balloons").classList.add("active");
       current = 1;
-      applyBalloonStyle(false);
+      applyBalloonStyle(true);
     }
 
     songEl.addEventListener("play", () => eqEl.classList.add("playing"));
@@ -657,7 +671,7 @@
       }
     });
 
-    applyBalloonStyle(false);
+    applyBalloonStyle(true);
   </script>
 </body>
 </html>
