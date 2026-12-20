@@ -80,78 +80,89 @@
     .top-title {
       font-size: 23px;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       color: #1f1f1f;
     }
 
-    /* ساحة رمي رسائل المحادثة العشوائية */
-    .chat-toss-stage {
+    /* ساحة رمي أفكار فوضوية بدون إطار بطاقة */
+    .chaos-stage {
       position: relative;
       width: 100%;
-      height: 142px;
-      margin-bottom: 14px;
+      height: 190px;
+      margin-bottom: 8px;
       overflow: visible;
       pointer-events: none;
     }
 
-    .toss-bubble {
+    .chaos-word {
       position: absolute;
-      max-width: 270px;
-      padding: 10px 16px;
-      border-radius: 20px;
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.35;
-      color: #161616;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
-      backdrop-filter: blur(4px);
-      will-change: transform, opacity;
+      white-space: nowrap;
+      font-weight: 900;
+      color: #141414;
+      text-shadow: 0 2px 14px rgba(255,255,255,0.85), 0 8px 22px rgba(0,0,0,0.12);
       opacity: 0;
+      will-change: transform, opacity;
+      letter-spacing: -0.4px;
     }
 
-    .toss-bubble.me {
-      background: rgba(232, 248, 238, 0.84);
-      border-bottom-right-radius: 5px;
+    .chaos-word.stamp {
+      border: 2.5px dashed rgba(158, 42, 82, 0.55);
+      padding: 4px 12px;
+      border-radius: 12px;
+      color: #7d1d3f;
+      background: rgba(255, 240, 246, 0.55);
     }
 
-    .toss-bubble.her {
-      background: rgba(255, 242, 247, 0.84);
-      border-bottom-left-radius: 5px;
+    .chaos-word.reply {
+      color: #0f4c81;
+      text-shadow: 0 2px 14px rgba(255,255,255,0.95);
     }
 
-    @keyframes tossFromRight {
-      0%   { opacity: 0; transform: translate3d(130px, 16px, 0) rotate(8deg) scale(0.9); }
-      18%  { opacity: 0.88; transform: translate3d(16px, -6px, 0) rotate(-2deg) scale(1); }
-      65%  { opacity: 0.72; transform: translate3d(-14px, -24px, 0) rotate(-5deg) scale(0.99); }
-      100% { opacity: 0; transform: translate3d(-85px, -58px, 0) rotate(-11deg) scale(0.92); }
+    @keyframes burstCenter {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-8deg); }
+      22%  { opacity: 0.94; transform: translate(-50%, -58%) scale(1.25) rotate(3deg); }
+      68%  { opacity: 0.72; transform: translate(-50%, -76%) scale(1.62) rotate(-2deg); }
+      100% { opacity: 0; transform: translate(-50%, -105%) scale(1.92) rotate(7deg); }
     }
 
-    @keyframes tossFromLeft {
-      0%   { opacity: 0; transform: translate3d(-130px, 20px, 0) rotate(-8deg) scale(0.9); }
-      18%  { opacity: 0.88; transform: translate3d(-14px, -4px, 0) rotate(2deg) scale(1); }
-      65%  { opacity: 0.72; transform: translate3d(18px, -26px, 0) rotate(5deg) scale(0.99); }
-      100% { opacity: 0; transform: translate3d(82px, -60px, 0) rotate(10deg) scale(0.92); }
+    @keyframes flingRight {
+      0%   { opacity: 0; transform: translate(45px, 18px) scale(0.6) rotate(14deg); }
+      24%  { opacity: 0.92; transform: translate(-6px, -8px) scale(1.18) rotate(-4deg); }
+      72%  { opacity: 0.62; transform: translate(-48px, -38px) scale(1.55) rotate(-12deg); }
+      100% { opacity: 0; transform: translate(-95px, -74px) scale(1.85) rotate(-20deg); }
     }
 
-    @keyframes tossFromBottom {
-      0%   { opacity: 0; transform: translate3d(0, 82px, 0) rotate(-4deg) scale(0.88); }
-      20%  { opacity: 0.88; transform: translate3d(-8px, 4px, 0) rotate(2deg) scale(1); }
-      68%  { opacity: 0.68; transform: translate3d(10px, -30px, 0) rotate(4deg) scale(0.98); }
-      100% { opacity: 0; transform: translate3d(24px, -74px, 0) rotate(8deg) scale(0.9); }
+    @keyframes flingLeft {
+      0%   { opacity: 0; transform: translate(-45px, 22px) scale(0.6) rotate(-14deg); }
+      24%  { opacity: 0.92; transform: translate(8px, -10px) scale(1.2) rotate(4deg); }
+      72%  { opacity: 0.62; transform: translate(52px, -42px) scale(1.58) rotate(12deg); }
+      100% { opacity: 0; transform: translate(98px, -78px) scale(1.88) rotate(19deg); }
+    }
+
+    @keyframes riseTop {
+      0%   { opacity: 0; transform: translate(-50%, 34px) scale(0.55) rotate(-5deg); }
+      25%  { opacity: 0.92; transform: translate(-50%, -18px) scale(1.24) rotate(5deg); }
+      75%  { opacity: 0.58; transform: translate(-50%, -68px) scale(1.68) rotate(-6deg); }
+      100% { opacity: 0; transform: translate(-50%, -115px) scale(2.02) rotate(10deg); }
+    }
+
+    @keyframes popBottom {
+      0%   { opacity: 0; transform: translate(-50%, 66px) scale(0.5) rotate(7deg); }
+      25%  { opacity: 0.94; transform: translate(-50%, 6px) scale(1.28) rotate(-4deg); }
+      72%  { opacity: 0.64; transform: translate(-50%, -32px) scale(1.64) rotate(6deg); }
+      100% { opacity: 0; transform: translate(-50%, -76px) scale(1.96) rotate(-11deg); }
     }
 
     .counter-pill {
       position: absolute;
-      bottom: 0;
+      bottom: 2px;
       left: 50%;
       transform: translateX(-50%);
       font-size: 12px;
-      font-weight: 700;
-      color: rgba(0, 0, 0, 0.58);
-      background: rgba(255, 255, 255, 0.72);
-      padding: 3px 11px;
+      font-weight: 800;
+      color: rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 2px 10px;
       border-radius: 999px;
     }
 
@@ -334,7 +345,7 @@
   <div id="stage-balloons" class="screen active">
     <div id="headline" class="top-title">حمني أرسل لك بالون</div>
 
-    <div class="chat-toss-stage" id="chat-toss-stage">
+    <div class="chaos-stage" id="chaos-stage">
       <div id="counter-pill" class="counter-pill">1 / 19</div>
     </div>
 
@@ -417,27 +428,27 @@
     let sparklesUnlocked = false;
     let sparkleTimer = null;
 
-    // بنك عبارات محادثة عشوائية (مع فصل برجلي وبديدي، وتكرار طبيعي طول 19 ضغطة)
-    const chatPool = [
-      { text: "نمنم", side: "me" },
-      { text: "زط", side: "her" },
-      { text: "مط", side: "me" },
-      { text: "فط", side: "her" },
-      { text: "زووووط", side: "me" },
-      { text: "يازينك", side: "me" },
-      { text: "شرايك ننام", side: "me" },
-      { text: "شرايك ما ننام", side: "her" },
-      { text: "بزووونتي", side: "me" },
-      { text: "مزلط", side: "her" },
-      { text: "برجلي", side: "me" },
-      { text: "برجلي", side: "me" },
-      { text: "برجلي", side: "me" },
-      { text: "بديدي", side: "her" },
-      { text: "بديدي", side: "her" },
-      { text: "🫰🏿", side: "me" },
-      { text: "ممنوع تصيرين لزبيان", side: "me" },
-      { text: "ههههه لا تعيدينها", side: "her" },
-      { text: "نمتي؟", side: "me" }
+    // دفعات عشوائية تترمي في الهواء (مع ضمان تسلسل الثلاثيات والثنائيات)
+    const bursts = [
+      [{ text: "زط", delay: 0 }, { text: "مط", delay: 220 }, { text: "فط", delay: 440 }],
+      [{ text: "شرايك ننام؟", delay: 0 }, { text: "شرايك ما ننام", delay: 520, reply: true }],
+      [{ text: "برجلي", delay: 0 }, { text: "برجلي", delay: 190 }, { text: "بديدي", delay: 420, reply: true }],
+      [{ text: "زووووط", delay: 0, stamp: true }],
+      [{ text: "نمنم", delay: 0 }, { text: "يازينك", delay: 300 }],
+      [{ text: "ممنوع تصيرين لزبيان", delay: 0, stamp: true }],
+      [{ text: "بزووونتي", delay: 0 }, { text: "🫰🏿", delay: 260 }],
+      [{ text: "مزلط", delay: 0 }, { text: "زط", delay: 210 }, { text: "مط", delay: 410 }],
+      [{ text: "شرايك ننام؟", delay: 0 }, { text: "شرايك ما ننام", delay: 460, reply: true }],
+      [{ text: "برجلي", delay: 0 }, { text: "بديدي", delay: 280, reply: true }],
+      [{ text: "فط", delay: 0 }, { text: "زووووط", delay: 240 }],
+      [{ text: "🫰🏿", delay: 0, stamp: true }],
+      [{ text: "نمنم", delay: 0 }, { text: "مزلط", delay: 260 }],
+      [{ text: "برجلي", delay: 0 }, { text: "برجلي", delay: 170 }, { text: "بديدي", delay: 380, reply: true }],
+      [{ text: "يازينك", delay: 0 }, { text: "بزووونتي", delay: 310 }],
+      [{ text: "زط", delay: 0 }, { text: "مط", delay: 190 }, { text: "فط", delay: 380 }],
+      [{ text: "ممنوع تصيرين لزبيان", delay: 0, stamp: true }],
+      [{ text: "شرايك ننام؟", delay: 0 }, { text: "شرايك ما ننام", delay: 490, reply: true }],
+      [{ text: "زووووط", delay: 0 }, { text: "🫰🏿", delay: 250 }]
     ];
 
     const colors = [
@@ -465,7 +476,7 @@
     const balloonEl = document.getElementById("balloon");
     const headlineEl = document.getElementById("headline");
     const hintEl = document.getElementById("hint");
-    const tossStageEl = document.getElementById("chat-toss-stage");
+    const chaosStageEl = document.getElementById("chaos-stage");
     const counterPillEl = document.getElementById("counter-pill");
     const songEl = document.getElementById("song");
     const candleEl = document.getElementById("candle");
@@ -540,25 +551,38 @@
       else rafId = null;
     }
 
-    function tossRandomChatBubble() {
-      const item = chatPool[Math.floor(Math.random() * chatPool.length)];
+    function throwWord(item, forceDir = null) {
       const dirs = [
-        { anim: "tossFromRight", top: `${8 + Math.floor(Math.random() * 34)}px`, left: `${14 + Math.floor(Math.random() * 28)}%` },
-        { anim: "tossFromLeft",  top: `${12 + Math.floor(Math.random() * 36)}px`, left: `${26 + Math.floor(Math.random() * 34)}%` },
-        { anim: "tossFromBottom",top: `${24 + Math.floor(Math.random() * 30)}px`, left: `${16 + Math.floor(Math.random() * 38)}%` }
+        { anim: "burstCenter", top: `${36 + Math.floor(Math.random() * 24)}%`, left: "50%" },
+        { anim: "flingRight",  top: `${22 + Math.floor(Math.random() * 38)}%`, left: `${56 + Math.floor(Math.random() * 18)}%` },
+        { anim: "flingLeft",   top: `${24 + Math.floor(Math.random() * 38)}%`, left: `${16 + Math.floor(Math.random() * 18)}%` },
+        { anim: "riseTop",     top: `${16 + Math.floor(Math.random() * 22)}%`, left: `${44 + Math.floor(Math.random() * 14)}%` },
+        { anim: "popBottom",   top: `${54 + Math.floor(Math.random() * 20)}%`, left: `${42 + Math.floor(Math.random() * 18)}%` }
       ];
-      const chosen = dirs[Math.floor(Math.random() * dirs.length)];
-      const duration = (1.55 + Math.random() * 0.75).toFixed(2);
+      const chosen = forceDir ? dirs.find(d => d.anim === forceDir) || dirs[0] : dirs[Math.floor(Math.random() * dirs.length)];
+      const size = item.text.length > 14 ? 17 : (20 + Math.floor(Math.random() * 11));
+      const dur = (1.15 + Math.random() * 0.55).toFixed(2);
 
       const el = document.createElement("div");
-      el.className = `toss-bubble ${item.side}`;
+      el.className = "chaos-word" + (item.stamp ? " stamp" : "") + (item.reply ? " reply" : "");
       el.textContent = item.text;
       el.style.top = chosen.top;
       el.style.left = chosen.left;
-      el.style.animation = `${chosen.anim} ${duration}s cubic-bezier(.16,.84,.32,1) forwards`;
+      el.style.fontSize = `${size}px`;
+      el.style.animation = `${chosen.anim} ${dur}s cubic-bezier(.14,.85,.28,1) forwards`;
 
-      tossStageEl.appendChild(el);
-      setTimeout(() => el.remove(), Number(duration) * 1000 + 80);
+      chaosStageEl.appendChild(el);
+      setTimeout(() => el.remove(), Number(dur) * 1000 + 80);
+    }
+
+    function triggerBurstForCurrent() {
+      const group = bursts[(current - 1) % bursts.length];
+      group.forEach((item, idx) => {
+        setTimeout(() => {
+          const dir = item.reply ? "flingLeft" : (idx === 0 ? "burstCenter" : null);
+          throwWord(item, dir);
+        }, item.delay || 0);
+      });
     }
 
     function applyBalloonStyle(toss = false) {
@@ -569,7 +593,7 @@
       headlineEl.style.display = current === 1 ? "block" : "none";
       hintEl.style.display = current === 1 ? "block" : "none";
       counterPillEl.textContent = `${current} / ${total}`;
-      if (toss) tossRandomChatBubble();
+      if (toss) triggerBurstForCurrent();
     }
 
     function playPopSound() {
@@ -603,7 +627,7 @@
           document.getElementById("stage-day").classList.add("active");
           restartChorus();
         }
-      }, 160);
+      }, 150);
     }
 
     function goToFinal() {
@@ -653,7 +677,7 @@
       stopContinuousSparkles();
       particles = [];
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      tossStageEl.querySelectorAll(".toss-bubble").forEach(n => n.remove());
+      chaosStageEl.querySelectorAll(".chaos-word").forEach(n => n.remove());
       candleEl.classList.remove("lit");
       candleTipEl.textContent = "اضغطي على الشمعة عشان تشعلينها ✨";
       document.body.classList.remove("final-mode");
