@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>هدية إلى ننو</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
       min-height: 100vh;
@@ -14,12 +14,29 @@
       justify-content: center;
       background: #ffffff;
       color: #222;
-      transition: background 0.35s ease;
+      transition: background 0.45s ease;
       padding: 20px;
       text-align: center;
+      overflow-x: hidden;
+      position: relative;
     }
-    .screen { width: 100%; max-width: 420px; display: none; }
-    .screen.active { display: block; }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .screen { width: 100%; max-width: 420px; display: none; position: relative; z-index: 2; }
+    .screen.active { display: block; animation: fadeUp 0.45s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .top-title {
       font-size: 26px;
@@ -38,18 +55,34 @@
     }
 
     .balloon {
-      width: 150px;
-      height: 185px;
+      width: 154px;
+      height: 190px;
       border-radius: 50% 50% 46% 46% / 55% 55% 42% 42%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 46px;
+      font-size: 48px;
       font-weight: 800;
       color: #fff;
       position: relative;
-      box-shadow: inset -12px -14px 24px rgba(0,0,0,0.16), 0 14px 26px rgba(0,0,0,0.14);
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      box-shadow:
+        inset -14px -16px 26px rgba(0,0,0,0.2),
+        inset 10px 12px 20px rgba(255,255,255,0.35),
+        0 18px 32px rgba(0,0,0,0.16);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+      animation: floatBalloon 2.6s ease-in-out infinite;
+    }
+
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      width: 24px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.32);
+      transform: rotate(-22deg);
     }
 
     .balloon::after {
@@ -60,6 +93,11 @@
       height: 10px;
       background: inherit;
       clip-path: polygon(50% 100%, 0 0, 100% 0);
+    }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
     }
 
     .string {
@@ -76,16 +114,18 @@
     }
 
     .pop {
-      transform: scale(1.35);
-      opacity: 0;
+      animation: none !important;
+      transform: scale(1.42) !important;
+      opacity: 0 !important;
     }
 
     .box-card {
-      background: #fff;
-      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: 26px;
       padding: 28px 22px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.1);
-      border: 1px solid #f0e4e8;
+      box-shadow: 0 20px 46px rgba(130, 35, 70, 0.14);
+      border: 1px solid rgba(244, 180, 200, 0.45);
     }
 
     .mini-balloons {
@@ -106,6 +146,7 @@
       font-weight: 800;
       font-size: 22px;
       position: relative;
+      animation: floatBalloon 2.4s ease-in-out infinite;
     }
 
     .mini-b::after {
@@ -125,22 +166,15 @@
     }
 
     .btn {
-      background: #1f8a3b;
+      background: linear-gradient(135deg, #1f8a3b, #2db350);
       color: #fff;
       border: none;
       padding: 12px 28px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .btn:hover { opacity: 0.94; }
-
-    .cake-box {
-      font-size: 74px;
-      line-height: 1.1;
-      margin: 10px 0 8px;
+      box-shadow: 0 8px 18px rgba(31, 138, 59, 0.28);
     }
 
     .tag-badge {
@@ -148,16 +182,118 @@
       background: #ffe8ef;
       color: #9e2a52;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* شمعة تفاعلية + كيكة */
+    .cake-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 6px 0 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .crown-top {
+      font-size: 32px;
+      margin-bottom: -6px;
+      filter: drop-shadow(0 4px 10px rgba(212, 175, 55, 0.45));
+    }
+
+    .candle-area {
+      position: relative;
+      width: 28px;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 3;
+    }
+
+    .flame {
+      width: 16px;
+      height: 24px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fff7b2 0%, #ffb703 45%, #fb5607 100%);
+      box-shadow: 0 0 18px #ffbe0b, 0 0 34px rgba(255, 130, 0, 0.75);
+      transform-origin: bottom center;
+      animation: flicker 0.22s infinite alternate;
+      opacity: 0;
+      transform: scale(0.2);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .candle-area.lit .flame {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(0.95, 1.04) rotate(-3deg); }
+      100% { transform: scale(1.06, 0.94) rotate(3deg); }
+    }
+
+    .smoke {
+      position: absolute;
+      top: -6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(160, 160, 160, 0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke.puff {
+      animation: smokeRise 1.2s ease-out forwards;
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0.7; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-34px) translateX(10px) scale(2.2); }
+    }
+
+    .candle-stick {
+      width: 12px;
+      height: 28px;
+      border-radius: 6px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ff6b8b,
+        #ff6b8b 5px,
+        #fff0f5 5px,
+        #fff0f5 10px
+      );
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .cake-emoji {
+      font-size: 68px;
+      line-height: 1;
+      margin-top: -4px;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.12));
+    }
+
+    .candle-tip {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #9e2a52;
+      background: #fff1f5;
+      padding: 4px 12px;
+      border-radius: 999px;
     }
 
     .from-text {
       font-size: 22px;
       font-weight: 800;
-      margin: 8px 0;
+      margin: 10px 0 4px;
     }
 
     .eng-line {
@@ -169,12 +305,13 @@
 
     .message-box {
       background: #fff9fb;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px 14px;
       line-height: 1.95;
       font-size: 17px;
       color: #2b2b2b;
       margin-bottom: 16px;
+      border: 1px solid #f7dce5;
     }
 
     .audio-row {
@@ -188,15 +325,16 @@
       background: #2b2b2b;
       color: #fff;
       border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <canvas id="fx"></canvas>
 
   <!-- المرحلة 1: البالونات من 1 إلى 19 -->
   <div id="stage-balloons" class="screen active">
@@ -224,7 +362,18 @@
   <div id="stage-final" class="screen">
     <div class="box-card">
       <div class="tag-badge">19 • ننو</div>
-      <div class="cake-box">🎂👑</div>
+
+      <div class="cake-stage" onclick="toggleCandle()">
+        <div class="crown-top">👑</div>
+        <div id="candle" class="candle-area">
+          <div id="smoke" class="smoke"></div>
+          <div class="flame"></div>
+          <div class="candle-stick"></div>
+        </div>
+        <div class="cake-emoji">🎂</div>
+        <div id="candle-tip" class="candle-tip">اضغط على الشمعة عشان تشعلها ✨</div>
+      </div>
+
       <div class="from-text">من حمني</div>
       <div class="eng-line">Happy 19th</div>
       <div class="message-box">
@@ -242,6 +391,8 @@
   <script>
     const total = 19;
     let current = 1;
+    let candleLit = false;
+
     const colors = [
       { b: "#64b81e", bg: "#ffffff" },
       { b: "#e53935", bg: "#9ec5f8" },
@@ -261,14 +412,67 @@
       { b: "#42a5f5", bg: "#d946ef" },
       { b: "#64b81e", bg: "#d946ef" },
       { b: "#f43f5e", bg: "#ffe4ec" },
-      { b: "#d4af37", bg: "#fff0f5" }
+      { b: "#d4af37", bg: "linear-gradient(160deg, #fff0f5, #fde2ea)" }
     ];
 
     const balloonEl = document.getElementById("balloon");
     const headlineEl = document.getElementById("headline");
     const hintEl = document.getElementById("hint");
     const songEl = document.getElementById("song");
+    const candleEl = document.getElementById("candle");
+    const smokeEl = document.getElementById("smoke");
+    const candleTipEl = document.getElementById("candle-tip");
     const CHORUS_SEC = 147;
+
+    // Confetti Canvas
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 85) {
+      const palette = ["#ff4d6d", "#ffb703", "#8338ec", "#3a86ff", "#ff9ebb", "#ffd166"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 120,
+          w: 6 + Math.random() * 7,
+          h: 10 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 2.2 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.22,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 1
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.y < canvas.height + 30 && p.life > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life *= 0.996;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
 
     function applyBalloonStyle() {
       const item = colors[(current - 1) % colors.length];
@@ -282,23 +486,24 @@
     function playPopSound() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const ctxAudio = new Ctx();
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(260, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.frequency.setValueAtTime(280, ctxAudio.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(55, ctxAudio.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.26, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.09);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(ctxAudio.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.08);
+        osc.stop(ctxAudio.currentTime + 0.09);
       } catch (e) {}
     }
 
     function popBalloon() {
       playPopSound();
+      launchConfetti(14);
       balloonEl.classList.add("pop");
       setTimeout(() => {
         balloonEl.classList.remove("pop");
@@ -308,16 +513,34 @@
         } else {
           document.getElementById("stage-balloons").classList.remove("active");
           document.getElementById("stage-day").classList.add("active");
+          launchConfetti(90);
           restartChorus();
         }
       }, 170);
     }
 
     function goToFinal() {
+      document.body.style.background = "linear-gradient(160deg, #fff0f5, #fde2ea)";
       document.getElementById("stage-day").classList.remove("active");
       document.getElementById("stage-final").classList.add("active");
+      launchConfetti(70);
       if (songEl.paused) {
         restartChorus();
+      }
+    }
+
+    function toggleCandle() {
+      candleLit = !candleLit;
+      candleEl.classList.toggle("lit", candleLit);
+
+      if (candleLit) {
+        candleTipEl.textContent = "تمنّي أمنية.. واضغط مرة ثانية تطفيها 🕯️";
+        launchConfetti(60);
+      } else {
+        candleTipEl.textContent = "انطفت الشمعة.. إن شاء الله سنة خير عليها ✨";
+        smokeEl.classList.remove("puff");
+        void smokeEl.offsetWidth;
+        smokeEl.classList.add("puff");
       }
     }
 
