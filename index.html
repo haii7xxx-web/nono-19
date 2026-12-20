@@ -78,10 +78,59 @@
     }
 
     .top-title {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
-      margin-bottom: 36px;
+      margin-bottom: 16px;
       color: #1f1f1f;
+    }
+
+    /* فقاعة محادثة تتلاشى مع كل بالون */
+    .chat-stage {
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .chat-bubble {
+      position: relative;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1b1b1b;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 22px 22px 22px 6px;
+      padding: 13px 18px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.45;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.1);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      will-change: opacity, transform;
+    }
+
+    .chat-bubble.out {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0) scale(0.96);
+    }
+
+    .chat-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b5b63;
+    }
+
+    .counter-pill {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     .balloon-wrap {
@@ -126,7 +175,7 @@
     }
 
     .string { width: 2px; height: 95px; background: rgba(0,0,0,0.25); }
-    .hint { margin-top: 12px; font-size: 15px; color: #555; font-weight: 600; }
+    .hint { margin-top: 12px; font-size: 15px; color: #444; font-weight: 700; }
     .pop { animation: none !important; transform: scale(1.38) !important; opacity: 0 !important; }
 
     .box-card {
@@ -262,6 +311,15 @@
   <!-- المرحلة 1: البالونات من 1 إلى 19 -->
   <div id="stage-balloons" class="screen active">
     <div id="headline" class="top-title">حمني أرسل لك بالون</div>
+
+    <div class="chat-stage">
+      <div id="chat-bubble" class="chat-bubble">
+        <span id="chat-text">نمنم</span>
+        <span id="chat-sub" class="chat-sub"></span>
+      </div>
+      <div id="counter-pill" class="counter-pill">1 / 19</div>
+    </div>
+
     <div class="balloon-wrap" onclick="popBalloon()">
       <div id="balloon" class="balloon">1</div>
       <div class="string"></div>
@@ -343,6 +401,29 @@
     let sparklesUnlocked = false;
     let sparkleTimer = null;
 
+    // 19 عبارة موزونة على 19 بالون (1 إلى 19)
+    const chatLines = [
+      { text: "نمنم", sub: "البداية" },
+      { text: "زط", sub: "" },
+      { text: "مط", sub: "" },
+      { text: "فط", sub: "" },
+      { text: "زووووط", sub: "" },
+      { text: "يازينك", sub: "" },
+      { text: "شرايك ننام", sub: "تحدي التقليد" },
+      { text: "شرايك ما ننام", sub: "ردك اللي فطّسنا ضحك" },
+      { text: "بزووونتي", sub: "" },
+      { text: "مزلط", sub: "" },
+      { text: "برجلي برجلي برجلي بديدي", sub: "" },
+      { text: "🫰🏿", sub: "" },
+      { text: "ممنوع تصيرين لزبيان", sub: "قانون ثابت" },
+      { text: "نمنم", sub: "تكرارها حلو" },
+      { text: "زووووط", sub: "" },
+      { text: "يازينك", sub: "" },
+      { text: "بزووونتي", sub: "" },
+      { text: "🫰🏿", sub: "قبل الأخيرة" },
+      { text: "شرايك ننام .. وشرايك ما ننام؟", sub: "الختام" }
+    ];
+
     const colors = [
       { b: "#64b81e", bg: "#ffffff" },
       { b: "#e53935", bg: "#9ec5f8" },
@@ -368,6 +449,10 @@
     const balloonEl = document.getElementById("balloon");
     const headlineEl = document.getElementById("headline");
     const hintEl = document.getElementById("hint");
+    const chatBubbleEl = document.getElementById("chat-bubble");
+    const chatTextEl = document.getElementById("chat-text");
+    const chatSubEl = document.getElementById("chat-sub");
+    const counterPillEl = document.getElementById("counter-pill");
     const songEl = document.getElementById("song");
     const candleEl = document.getElementById("candle");
     const smokeEl = document.getElementById("smoke");
@@ -446,13 +531,32 @@
       }
     }
 
-    function applyBalloonStyle() {
+    function applyBalloonStyle(animateChat = false) {
       const item = colors[(current - 1) % colors.length];
+      const line = chatLines[current - 1] || chatLines[0];
+
       balloonEl.textContent = current;
       balloonEl.style.background = item.b;
       document.body.style.background = item.bg;
       headlineEl.style.display = current === 1 ? "block" : "none";
       hintEl.style.display = current === 1 ? "block" : "none";
+      counterPillEl.textContent = `${current} / ${total}`;
+
+      const updateText = () => {
+        chatTextEl.textContent = line.text;
+        chatSubEl.textContent = line.sub;
+        chatSubEl.style.display = line.sub ? "block" : "none";
+      };
+
+      if (animateChat) {
+        chatBubbleEl.classList.add("out");
+        setTimeout(() => {
+          updateText();
+          chatBubbleEl.classList.remove("out");
+        }, 140);
+      } else {
+        updateText();
+      }
     }
 
     function playPopSound() {
@@ -480,7 +584,7 @@
         balloonEl.classList.remove("pop");
         if (current < total) {
           current++;
-          applyBalloonStyle();
+          applyBalloonStyle(true);
         } else {
           document.getElementById("stage-balloons").classList.remove("active");
           document.getElementById("stage-day").classList.add("active");
@@ -542,7 +646,7 @@
       document.getElementById("stage-final").classList.remove("active");
       document.getElementById("stage-balloons").classList.add("active");
       current = 1;
-      applyBalloonStyle();
+      applyBalloonStyle(false);
     }
 
     songEl.addEventListener("play", () => eqEl.classList.add("playing"));
@@ -553,7 +657,7 @@
       }
     });
 
-    applyBalloonStyle();
+    applyBalloonStyle(false);
   </script>
 </body>
 </html>
